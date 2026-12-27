@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 
 class Fasilitas extends Model
 {
@@ -22,7 +23,7 @@ class Fasilitas extends Model
     public function getGambarUrlAttribute(): string
     {
         return $this->gambar
-            ? asset('storage/' . $this->gambar)
+            ? Storage::disk('s3')->url($this->gambar)
             : asset('img/fasilitas-default.jpg');
     }
 }

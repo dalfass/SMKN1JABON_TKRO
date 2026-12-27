@@ -26,7 +26,7 @@ class TestimoniController extends Controller
         $data = $this->validated($request);
 
         if ($request->hasFile('foto')) {
-            $data['foto'] = $request->file('foto')->store('testimoni', 'public');
+            $data['foto'] = $request->file('foto')->store('testimoni', 's3');
         }
 
         $testimoni = Testimoni::create($data);
@@ -46,9 +46,9 @@ class TestimoniController extends Controller
 
         if ($request->hasFile('foto')) {
             if ($testimoni->foto) {
-                Storage::disk('public')->delete($testimoni->foto);
+                Storage::disk('s3')->delete($testimoni->foto);
             }
-            $data['foto'] = $request->file('foto')->store('testimoni', 'public');
+            $data['foto'] = $request->file('foto')->store('testimoni', 's3');
         }
 
         $testimoni->update($data);
@@ -60,7 +60,7 @@ class TestimoniController extends Controller
     public function destroy(Testimoni $testimoni)
     {
         if ($testimoni->foto) {
-            Storage::disk('public')->delete($testimoni->foto);
+            Storage::disk('s3')->delete($testimoni->foto);
         }
         $nama = $testimoni->nama;
         $testimoni->delete();

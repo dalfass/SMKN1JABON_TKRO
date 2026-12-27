@@ -24,7 +24,7 @@
                     <tr>
                         <td>
                             @if($item->gambar)
-                                <img src="{{ asset('storage/' . $item->gambar) }}" class="admin-thumb" alt="{{ $item->nama_fasilitas }}">
+                                <img src="{{ $item->gambar_url }}" class="admin-thumb" alt="{{ $item->nama_fasilitas }}">
                             @else
                                 <div class="admin-thumb admin-thumb-empty">—</div>
                             @endif

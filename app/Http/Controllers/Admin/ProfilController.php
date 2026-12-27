@@ -38,9 +38,9 @@ class ProfilController extends Controller
 
         if ($logoChanged) {
             if ($profil && $profil->logo) {
-                Storage::disk('public')->delete($profil->logo);
+                Storage::disk('s3')->delete($profil->logo);
             }
-            $validated['logo'] = $request->file('logo')->store('profil', 'public');
+            $validated['logo'] = $request->file('logo')->store('profil', 's3');
         } else {
             unset($validated['logo']);
         }

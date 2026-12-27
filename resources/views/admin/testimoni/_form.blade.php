@@ -24,7 +24,7 @@
     <label class="admin-label">Foto</label>
     @if($isEdit && $testimoni->foto)
         <div class="admin-current-photo">
-            <img src="{{ asset('storage/' . $testimoni->foto) }}" alt="{{ $testimoni->nama }}" style="width:60px; height:60px; border-radius:50%; object-fit:cover;">
+            <img src="{{ $testimoni->foto_url }}" alt="{{ $testimoni->nama }}" style="width:60px; height:60px; border-radius:50%; object-fit:cover;">
             <span>Foto saat ini — unggah file baru untuk menggantinya.</span>
         </div>
     @endif

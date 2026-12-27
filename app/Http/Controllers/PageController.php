@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Guru;
+use App\Models\Fasilitas;
 use App\Models\GaleriKegiatan;
 use App\Models\Kontak;
 use App\Models\Misi;
@@ -36,8 +37,7 @@ class PageController extends Controller
      */
     public function galeri()
     {
-        $fasilitas = DB::table('fasilitas')
-            ->select('id', 'nama_fasilitas', 'deskripsi', 'gambar', 'jenis')
+        $fasilitas = Fasilitas::select('id', 'nama_fasilitas', 'deskripsi', 'gambar', 'jenis')
             ->orderBy('urutan')
             ->get();
 

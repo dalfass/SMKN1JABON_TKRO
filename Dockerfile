@@ -1,11 +1,10 @@
-
 # Stage 1: Build frontend
 FROM node:22-alpine AS assets
 
 WORKDIR /app
 
-COPY package.json ./
-RUN npm install
+COPY package.json package-lock.json ./
+RUN npm ci
 
 COPY . .
 RUN npm run build

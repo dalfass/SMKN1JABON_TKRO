@@ -26,7 +26,7 @@ class GaleriKegiatanController extends Controller
         $data = $this->validated($request);
 
         if ($request->hasFile('foto')) {
-            $data['foto'] = $request->file('foto')->store('galeri', 'public');
+            $data['foto'] = $request->file('foto')->store('galeri', 's3');
         }
 
         $item = GaleriKegiatan::create($data);
@@ -46,9 +46,9 @@ class GaleriKegiatanController extends Controller
 
         if ($request->hasFile('foto')) {
             if ($galeri->foto) {
-                Storage::disk('public')->delete($galeri->foto);
+                Storage::disk('s3')->delete($galeri->foto);
             }
-            $data['foto'] = $request->file('foto')->store('galeri', 'public');
+            $data['foto'] = $request->file('foto')->store('galeri', 's3');
         }
 
         $galeri->update($data);
@@ -60,7 +60,7 @@ class GaleriKegiatanController extends Controller
     public function destroy(GaleriKegiatan $galeri)
     {
         if ($galeri->foto) {
-            Storage::disk('public')->delete($galeri->foto);
+            Storage::disk('s3')->delete($galeri->foto);
         }
         $judul = $galeri->judul;
         $galeri->delete();

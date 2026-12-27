@@ -26,7 +26,7 @@
     <label class="admin-label">Foto</label>
     @if($isEdit && $fasilitas->gambar)
         <div class="admin-current-photo">
-            <img src="{{ asset('storage/' . $fasilitas->gambar) }}" alt="{{ $fasilitas->nama_fasilitas }}">
+            <img src="{{ $fasilitas->gambar_url }}" alt="{{ $fasilitas->nama_fasilitas }}">
             <span>Foto saat ini — unggah file baru untuk menggantinya.</span>
         </div>
     @endif

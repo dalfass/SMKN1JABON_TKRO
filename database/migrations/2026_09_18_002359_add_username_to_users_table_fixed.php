@@ -18,7 +18,7 @@ return new class extends Migration
         }
 
         Schema::table('users', function (Blueprint $table) {
-            $table->string('username')->nullable()->unique()->after('name');
+            $table->string('username')->nullable()->unique();
         });
     }
 

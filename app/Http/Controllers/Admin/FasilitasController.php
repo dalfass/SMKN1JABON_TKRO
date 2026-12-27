@@ -26,7 +26,7 @@ class FasilitasController extends Controller
         $data = $this->validated($request);
 
         if ($request->hasFile('gambar')) {
-            $data['gambar'] = $request->file('gambar')->store('fasilitas', 'public');
+            $data['gambar'] = $request->file('gambar')->store('fasilitas', 's3');
         }
 
         $item = Fasilitas::create($data);
@@ -46,9 +46,9 @@ class FasilitasController extends Controller
 
         if ($request->hasFile('gambar')) {
             if ($fasilitas->gambar) {
-                Storage::disk('public')->delete($fasilitas->gambar);
+                Storage::disk('s3')->delete($fasilitas->gambar);
             }
-            $data['gambar'] = $request->file('gambar')->store('fasilitas', 'public');
+            $data['gambar'] = $request->file('gambar')->store('fasilitas', 's3');
         }
 
         $fasilitas->update($data);
@@ -60,7 +60,7 @@ class FasilitasController extends Controller
     public function destroy(Fasilitas $fasilitas)
     {
         if ($fasilitas->gambar) {
-            Storage::disk('public')->delete($fasilitas->gambar);
+            Storage::disk('s3')->delete($fasilitas->gambar);
         }
         $nama = $fasilitas->nama_fasilitas;
         $fasilitas->delete();

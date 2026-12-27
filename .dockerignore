@@ -1,4 +1,3 @@
-
 .git
 .env
 .env.*
@@ -10,3 +9,6 @@ vendor
 database/database.sqlite
 
 tests
+
+database/copy_local_data.php
+database/*.sql

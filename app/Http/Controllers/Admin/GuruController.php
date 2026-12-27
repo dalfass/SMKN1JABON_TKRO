@@ -26,7 +26,7 @@ class GuruController extends Controller
         $data = $this->validated($request);
 
         if ($request->hasFile('foto')) {
-            $data['foto'] = $request->file('foto')->store('guru', 'public');
+            $data['foto'] = $request->file('foto')->store('guru', 's3');
         }
 
         $guru = Guru::create($data);
@@ -46,9 +46,9 @@ class GuruController extends Controller
 
         if ($request->hasFile('foto')) {
             if ($guru->foto) {
-                Storage::disk('public')->delete($guru->foto);
+                Storage::disk('s3')->delete($guru->foto);
             }
-            $data['foto'] = $request->file('foto')->store('guru', 'public');
+            $data['foto'] = $request->file('foto')->store('guru', 's3');
         }
 
         $guru->update($data);
@@ -60,7 +60,7 @@ class GuruController extends Controller
     public function destroy(Guru $guru)
     {
         if ($guru->foto) {
-            Storage::disk('public')->delete($guru->foto);
+            Storage::disk('s3')->delete($guru->foto);
         }
         $nama = $guru->nama;
         $guru->delete();

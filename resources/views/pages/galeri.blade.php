@@ -18,7 +18,7 @@
                 @forelse($fasilitas as $item)
                     <div class="photo-card">
                         @if(!empty($item->gambar))
-                            <img class="thumb-img" src="{{ asset('storage/' . $item->gambar) }}" alt="{{ $item->nama_fasilitas }}">
+                            <img class="thumb-img" src="{{ $item->gambar_url }}" alt="{{ $item->nama_fasilitas }}">
                         @else
                             <div class="thumb">Foto {{ $item->nama_fasilitas }}</div>
                         @endif
