@@ -55,7 +55,7 @@ class ProfesiController extends Controller
         $validated = $request->validate([
             'nama_profesi' => ['required', 'string', 'max:255'],
             'deskripsi' => ['nullable', 'string'],
-            'icon' => ['nullable', 'string', 'max:10'],
+            'icon' => ['nullable', 'string', 'in:wrench,clipboard,zap,check,shopping-bag,grid,briefcase'],
             'urutan' => ['nullable', 'integer', 'min:0'],
         ]);
 

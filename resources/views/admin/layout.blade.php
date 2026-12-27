@@ -1,9 +1,15 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+    @php
+        $siteProfil = \App\Models\Profil::first();
+    @endphp
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Dashboard') — Admin TKRO</title>
+    @if($siteProfil && $siteProfil->logo_url)
+        <link rel="icon" href="{{ $siteProfil->logo_url }}">
+    @endif
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">

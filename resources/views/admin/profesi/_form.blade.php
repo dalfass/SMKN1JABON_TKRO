@@ -12,9 +12,18 @@
     <label class="admin-label">Deskripsi Singkat</label>
     <textarea name="deskripsi" class="admin-input" rows="3">{{ old('deskripsi', $profesi->deskripsi ?? '') }}</textarea>
 
-    <label class="admin-label">Icon (emoji)</label>
-    <input type="text" name="icon" class="admin-input" style="max-width:140px;" placeholder="🔧" value="{{ old('icon', $profesi->icon ?? '') }}">
-    <p class="admin-hint">Bisa isi emoji apa saja, contoh: 🔧 ⚡ 🏪</p>
+    <label class="admin-label">Icon</label>
+    @php $selectedIcon = old('icon', $profesi->icon ?? 'briefcase'); @endphp
+    <select name="icon" class="admin-input" style="max-width:220px;">
+        <option value="wrench" {{ $selectedIcon === 'wrench' ? 'selected' : '' }}>🔧 Kunci Pas (perbaikan/mekanik)</option>
+        <option value="clipboard" {{ $selectedIcon === 'clipboard' ? 'selected' : '' }}>📋 Papan Jepit (administrasi/servis)</option>
+        <option value="zap" {{ $selectedIcon === 'zap' ? 'selected' : '' }}>⚡ Petir (kelistrikan)</option>
+        <option value="check" {{ $selectedIcon === 'check' ? 'selected' : '' }}>✅ Centang (kualitas/QC)</option>
+        <option value="shopping-bag" {{ $selectedIcon === 'shopping-bag' ? 'selected' : '' }}>🛍️ Tas Belanja (wirausaha)</option>
+        <option value="grid" {{ $selectedIcon === 'grid' ? 'selected' : '' }}>▦ Grid (industri/pabrik)</option>
+        <option value="briefcase" {{ $selectedIcon === 'briefcase' ? 'selected' : '' }}>💼 Tas Kerja (umum)</option>
+    </select>
+    <p class="admin-hint">Ikon ditampilkan sebagai SVG di halaman publik, bukan emoji.</p>
 
     <label class="admin-label">Urutan Tampil</label>
     <input type="number" name="urutan" class="admin-input" style="max-width:140px;" value="{{ old('urutan', $profesi->urutan ?? 0) }}" min="0">

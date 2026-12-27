@@ -89,7 +89,6 @@ class PageController extends Controller
             'User-agent: *',
             'Allow: /',
             'Disallow: /admin',
-            'Disallow: /login',
             '',
             'Sitemap: ' . url('/sitemap.xml'),
         ];

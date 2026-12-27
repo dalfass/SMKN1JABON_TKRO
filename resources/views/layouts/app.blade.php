@@ -38,6 +38,14 @@
         <meta name="twitter:image" content="{{ $ogImage }}">
     @endif
 
+    {{-- Favicon (ikon di tab browser) — otomatis pakai logo sekolah yang
+         diupload lewat Admin > Profil Sekolah. Kalau belum ada logo, browser
+         akan diam-diam memakai favicon bawaan di public/favicon.ico (kalau ada),
+         atau tidak menampilkan ikon sama sekali — bukan error. --}}
+    @if($ogImage)
+        <link rel="icon" href="{{ $ogImage }}">
+    @endif
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
@@ -131,7 +139,6 @@
                 @if($siteProfil && $siteProfil->url_berita)
                     <a href="{{ $siteProfil->url_berita }}" target="_blank" rel="noopener noreferrer">Berita ↗</a>
                 @endif
-                <a href="{{ route('login') }}" style="opacity:0.55;">Login Admin</a>
             </div>
         </div>
     </footer>

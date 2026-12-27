@@ -27,7 +27,7 @@
                 <div class="plate-title">Nameplate Jurusan</div>
                 <div class="spec-row"><span class="k">Kode Kompetensi</span><span class="v">TKRO</span></div>
                 <div class="spec-row"><span class="k">Jenjang</span><span class="v">SMK — 3 Tahun</span></div>
-                <div class="spec-row"><span class="k">Unit Bengkel</span><span class="v">4 Unit Praktik</span></div>
+                <div class="spec-row"><span class="k">Unit Bengkel</span><span class="v">2 Unit Praktik</span></div>
                 <div class="spec-row"><span class="k">Kaprog Aktif</span><span class="v">{{ $kaprog->nama ?? '—' }}</span></div>
                 <div class="spec-row"><span class="k">Status</span><span class="v">Terakreditasi A</span></div>
             </div>

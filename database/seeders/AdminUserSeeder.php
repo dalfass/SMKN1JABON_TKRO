@@ -8,9 +8,14 @@ use Illuminate\Support\Facades\Hash;
 
 class AdminUserSeeder extends Seeder
 {
+    /**
+     * Membuat akun admin awal HANYA jika belum ada.
+     * Jika akun sudah ada, tidak ada yang diubah, sehingga password yang sudah
+     * diganti admin tidak ter-reset ke default saat seeder dijalankan ulang.
+     */
     public function run(): void
     {
-        User::updateOrCreate(
+        User::firstOrCreate(
             ['username' => 'admintkro2026'],
             [
                 'name' => 'Admin TKRO',

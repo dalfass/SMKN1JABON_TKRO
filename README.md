@@ -12,9 +12,17 @@ lewat panel admin tanpa perlu sentuh kode sama sekali.
 - **Profil** — deskripsi jurusan, identitas sekolah (nama & logo), Visi/Misi/Tujuan,
   serta struktur organisasi (Kepala Program Keahlian & jajaran guru/instruktur)
 - **Galeri** — foto fasilitas/bengkel praktik, digabung dengan galeri kegiatan & prestasi
-- **Karir** — daftar profesi yang bisa diisi lulusan, dilengkapi testimoni alumni
+- **Karir** — daftar profesi yang bisa diisi lulusan (ikon SVG yang dipilih dari
+  dropdown di admin), dilengkapi testimoni alumni
 - **Kontak** — WhatsApp, telepon, email, Instagram, YouTube, alamat lengkap dengan
-  peta lokasi (Google Maps embed)
+  peta lokasi (Google Maps embed); WhatsApp/telepon/email bisa langsung diklik
+- Link **"Berita ↗"** di navbar/footer yang mengarah ke halaman berita situs sekolah
+  utama (muncul otomatis kalau URL-nya diisi di admin, menu Profil Sekolah)
+- Logo sekolah yang diupload dipakai juga sebagai **favicon** (ikon tab browser) dan
+  gambar pratinjau saat link situs dibagikan (WhatsApp/Facebook, lewat tag Open Graph)
+- SEO dasar: `robots.txt` dan `sitemap.xml` dinamis
+- Halaman error kustom (404, 403, 419, 500, 503) dengan tema yang sama dengan situs
+  (tampil saat `APP_DEBUG=false`)
 - Desain responsif (termasuk menu hamburger di layar HP), dengan tema visual
   "Spec Plate" — kartu bersudut riveted dan palet warna bengkel
 
@@ -22,16 +30,29 @@ lewat panel admin tanpa perlu sentuh kode sama sekali.
 Default" di bawah):
 - CRUD penuh untuk semua konten publik di atas (guru, fasilitas, profesi, kontak,
   testimoni, galeri kegiatan, visi/misi/tujuan, identitas sekolah)
-- Upload foto/gambar dengan validasi format aman (JPG/PNG/WebP saja, SVG diblokir)
+- Upload foto/gambar dengan validasi format, ukuran file, **dan dimensi piksel**
+  (JPG/PNG/WebP saja, SVG diblokir). Batasnya:
+
+  | Jenis upload | Ukuran file | Dimensi maksimal |
+  |---|---|---|
+  | Foto guru | 2 MB | 3000×4000 px |
+  | Gambar fasilitas | 4 MB | 4000×4000 px |
+  | Foto testimoni | 2 MB | 3000×3000 px |
+  | Foto galeri kegiatan | 4 MB | 4000×4000 px |
+  | Logo sekolah | 1 MB | 2000×2000 px |
+
 - URL halaman login disamarkan (bukan `/login`) + honeypot anti-bot, supaya lebih
   sulit ditemukan bot/orang iseng yang menebak-nebak alamat umum
-- Login dengan rate limiting (kunci otomatis setelah 5x percobaan gagal) dan
-  penampil hitung mundur
+- Login memakai **username** (bukan email), dengan rate limiting (kunci otomatis
+  60 detik setelah 5x percobaan gagal) dan penampil hitung mundur
 - Ganti password otomatis mengeluarkan sesi di perangkat lain, wajib huruf
   besar+kecil+angka
 - **Log Aktivitas** — mencatat semua login/logout dan perubahan data, bisa difilter
-  per rentang tanggal dan dibersihkan manual kalau sudah terlalu banyak
-- Dashboard dengan ringkasan data, checklist kelengkapan konten, dan aksi cepat
+  per rentang tanggal dan dibersihkan manual (hapus log lama berdasarkan umur) kalau
+  sudah terlalu banyak
+- Dashboard dengan ringkasan jumlah data, daftar **kelengkapan data yang masih
+  kurang** (item yang sudah lengkap otomatis disembunyikan), aksi cepat, dan
+  aktivitas terbaru
 
 ### Teknologi
 
@@ -152,6 +173,25 @@ php artisan tinker
 >>> exit
 ```
 
+### Mengubah URL Login
+
+URL halaman login sengaja bukan `/login` supaya tidak mudah ditebak bot. Untuk
+menggantinya, buka `routes/web.php` dan ubah teks `/gerbang-tkro-2026` pada **2 baris**
+di bagian "Autentikasi Admin" (satu `Route::get`, satu `Route::post`) menjadi alamat
+yang diinginkan. Nama route-nya (`login`) tidak perlu diubah, jadi semua link lain di
+kode ikut menyesuaikan otomatis. Setelah diganti, beri tahu semua admin alamat barunya.
+
+### Durasi Sesi Login (opsional, disarankan)
+
+Secara default sesi login admin bertahan 120 menit tanpa aktivitas. Untuk panel admin,
+durasi yang lebih pendek lebih aman. Di `.env`, ubah:
+
+```env
+SESSION_LIFETIME=30
+```
+
+(30 menit, atau angka lain sesuai kebutuhan), lalu jalankan `php artisan config:clear`.
+
 ### Mengelola Konten Setelah Online
 
 Semua konten (guru, fasilitas, galeri, testimoni, kontak, visi/misi/tujuan, identitas
@@ -168,21 +208,51 @@ php artisan migrate
 php artisan db:seed --class=NamaSeederBaru
 ```
 
+**Memperbarui instalasi yang sudah berjalan:** cukup jalankan `php artisan migrate`
+(tanpa `--seed`). Migration yang ada aman dijalankan di database berisi data asli —
+misalnya yang menambah kolom `username` di tabel `users`, dan yang mengubah nilai ikon
+profesi lama (emoji) menjadi kunci ikon SVG, tanpa menyentuh data lain.
+
 ### Checklist Sebelum Situs Online ke Publik
 
-- [ ] `APP_DEBUG=false` di `.env`
-- [ ] `APP_URL` di `.env` sudah sesuai domain sungguhan
+Untuk server produksi, salin `.env.production.example` menjadi `.env` lalu isi nilai
+yang bertanda `ISI_`.
+
+**Konfigurasi**
+- [ ] `APP_ENV=production` dan `APP_DEBUG=false` di `.env`
+- [ ] `APP_URL` di `.env` sudah sesuai domain sungguhan (https)
 - [ ] `APP_KEY` sudah di-generate (`php artisan key:generate`)
 - [ ] Kredensial database produksi sudah benar di `.env`
+- [ ] `LOG_LEVEL=warning` dan `SESSION_LIFETIME=30` (disarankan)
+- [ ] `SESSION_SECURE_COOKIE=true` (setelah HTTPS aktif)
+- [ ] Document root web server diarahkan ke folder `public/`
+- [ ] HTTPS (SSL certificate) sudah aktif
+
+**Instalasi**
+- [ ] Middleware `SecurityHeaders` terdaftar di `bootstrap/app.php`
+- [ ] `username` ada di `$fillable` pada `app/Models/User.php`
+- [ ] Tidak ada file `public/robots.txt` fisik (supaya route dinamis dipakai)
 - [ ] `php artisan migrate --seed` sudah dijalankan (sekali saja)
 - [ ] `php artisan storage:link` sudah dijalankan
 - [ ] Folder `storage/` dan `bootstrap/cache/` bisa ditulis web server
-- [ ] Middleware `SecurityHeaders` sudah didaftarkan di `bootstrap/app.php`
-- [ ] HTTPS (SSL certificate) sudah aktif
-- [ ] **Password admin default sudah diganti**
-- [ ] File `.env` tidak ter-upload ke folder publik atau ter-commit ke Git
+- [ ] (Opsional) `php artisan config:cache` dan `php artisan view:cache`
+
+**Keamanan**
+- [ ] **Password admin default (`tkro12345`) sudah diganti** lewat menu Ganti Password
+- [ ] `AdminUserSeeder` hanya membuat akun admin jika belum ada, jadi password yang
+      sudah diganti tidak ter-reset kalau seeder dijalankan ulang. Tetap hindari
+      `migrate --seed` berulang, karena seeder lain akan ikut dijalankan.
+- [ ] (Opsional) URL login sudah diganti dari bawaan `/gerbang-tkro-2026`
+- [ ] URL login dicatat terpisah (tidak ada link ke halaman login di situs publik)
+- [ ] File `.env`, folder `.git`, dan `storage/logs/*.log` tidak ikut ter-upload ke
+      folder publik, dan `.env` tidak ter-commit ke Git
 - [ ] Backup database berkala sudah disiapkan (cron job `mysqldump`, atau fitur
       backup dari panel hosting)
+
+**Pengecekan akhir**
+- [ ] Buka `/`, `/galeri`, `/karir`, `/kontak`, `/robots.txt`, `/sitemap.xml`
+- [ ] Login admin, tambah/ubah/hapus satu data contoh, upload satu foto
+- [ ] Halaman error bertema muncul untuk URL yang tidak ada (404)
 
 ### Referensi URL
 
@@ -192,8 +262,8 @@ php artisan db:seed --class=NamaSeederBaru
 | Galeri | `/galeri` |
 | Karir | `/karir` |
 | Kontak | `/kontak` |
-| Login Admin | `/login` |
-| Dashboard Admin | `/admin` |
+| Login Admin | `/gerbang-tkro-2026` (disamarkan, bukan `/login`; lihat bagian "Mengubah URL Login") |
+| Dashboard Admin | `/admin` (butuh login) |
 | robots.txt (SEO) | `/robots.txt` |
 | sitemap.xml (SEO) | `/sitemap.xml` |
 
@@ -203,11 +273,17 @@ php artisan db:seed --class=NamaSeederBaru
 > file `robots.txt` fisik dari instalasi lain, hapus dulu file itu supaya route
 > dinamis ini yang dipakai.
 
+> Halaman login tidak ditautkan dari situs publik (footer) dan tidak dicantumkan di
+> `robots.txt`, supaya URL login yang disamarkan tidak bocor ke crawler. Simpan URL-nya
+> secara terpisah (lihat bagian "Kredensial Admin").
+
 ### Struktur Database
 
 Tabel utama: `gurus`, `fasilitas`, `profesis`, `kontaks`, `profils` (identitas
 sekolah + visi/tujuan), `misis`, `tujuans`, `testimonis`, `galeri_kegiatans`,
-`activity_logs`, plus tabel bawaan Laravel (`users`, `sessions`, `cache`, dll).
+`activity_logs`, plus tabel bawaan Laravel (`users`, `sessions`, `cache`, dll). Tabel
+`users` mendapat tambahan kolom `username` (dipakai untuk login) lewat migration
+proyek ini.
 
 ### Kontak Teknis
 

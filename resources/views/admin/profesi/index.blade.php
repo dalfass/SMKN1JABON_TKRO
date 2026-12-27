@@ -2,6 +2,18 @@
 
 @section('title', 'Profesi / Karir')
 
+@php
+    $iconLabels = [
+        'wrench' => 'Kunci Pas',
+        'clipboard' => 'Papan Jepit',
+        'zap' => 'Petir',
+        'check' => 'Centang',
+        'shopping-bag' => 'Tas Belanja',
+        'grid' => 'Grid',
+        'briefcase' => 'Tas Kerja',
+    ];
+@endphp
+
 @section('content')
 
     <div class="admin-toolbar">
@@ -12,7 +24,7 @@
         <table class="admin-table">
             <thead>
                 <tr>
-                    <th style="width:60px;">Icon</th>
+                    <th style="width:110px;">Icon</th>
                     <th>Nama Profesi</th>
                     <th>Deskripsi</th>
                     <th style="width:110px;">Urutan</th>
@@ -22,7 +34,7 @@
             <tbody>
                 @forelse($profesis as $profesi)
                     <tr>
-                        <td style="font-size:20px;">{{ $profesi->icon }}</td>
+                        <td style="font-size:12.5px; color:var(--ink-soft);">{{ $iconLabels[$profesi->icon] ?? '—' }}</td>
                         <td>{{ $profesi->nama_profesi }}</td>
                         <td class="admin-desc-cell">{{ $profesi->deskripsi }}</td>
                         <td>{{ $profesi->urutan }}</td>
