@@ -1,25 +1,32 @@
-# Build frontend
+
+# Stage 1: Build frontend
 FROM node:22-alpine AS assets
 
 WORKDIR /app
 
-COPY package*.json ./
-RUN npm ci
+COPY package.json ./
+RUN npm install
 
 COPY . .
 RUN npm run build
 
 
-# PHP runtime
+# Stage 2: PHP and FrankenPHP
 FROM dunglas/frankenphp:1-php8.4-bookworm AS base
 
-RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
-    && install-php-extensions pdo_mysql mbstring bcmath intl zip
+RUN install-php-extensions \
+    pdo_mysql \
+    mbstring \
+    bcmath \
+    intl \
+    zip \
+    exif \
+    gd
 
 WORKDIR /app
 
 
-# Install Laravel dependencies
+# Stage 3: Install Composer dependencies
 FROM base AS dependencies
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
@@ -31,8 +38,8 @@ RUN composer install \
     --no-interaction \
     --no-progress \
     --no-scripts \
-    --optimize-autoloader \
-    --prefer-dist
+    --prefer-dist \
+    --optimize-autoloader
 
 COPY . .
 
@@ -43,24 +50,20 @@ RUN mkdir -p \
     storage/framework/sessions \
     storage/framework/views \
     bootstrap/cache \
-    && composer dump-autoload --no-dev --classmap-authoritative
+    && composer dump-autoload --no-dev --classmap-authoritative \
+    && chown -R www-data:www-data storage bootstrap/cache
 
 
-# Production runtime
+# Stage 4: Production
 FROM base AS runtime
 
-COPY --from=dependencies --chown=www-data:www-data /app /app
+COPY --from=dependencies /app /app
 
-COPY --chown=www-data:www-data Caddyfile /etc/frankenphp/Caddyfile
+COPY Caddyfile /etc/frankenphp/Caddyfile
 
-RUN setcap CAP_NET_BIND_SERVICE=+eip /usr/local/bin/frankenphp \
-    && chown -R www-data:www-data /config/caddy /data/caddy
-
-ENV PORT=80 \
-    APP_ENV=production \
-    APP_DEBUG=false \
-    LOG_CHANNEL=stderr
-
-USER www-data
+ENV PORT=80
+ENV APP_ENV=production
+ENV APP_DEBUG=false
+ENV LOG_CHANNEL=stderr
 
 CMD ["frankenphp", "run", "--config", "/etc/frankenphp/Caddyfile"]
